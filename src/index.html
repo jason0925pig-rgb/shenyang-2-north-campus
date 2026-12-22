@@ -85,7 +85,16 @@ body.clean #view{cursor:none}#enter{visibility:hidden}#enter.on{visibility:visib
 @media (max-width:530px){#head{max-width:calc(100% - 225px)}#head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tools{gap:4px}#tools button{height:30px;width:30px}}
 @media(max-width:400px){#tools{top:76px}#head{max-width:88vw}#tools button{height:34px;width:34px}#head span{white-space:normal}}
 @media(pointer:coarse),(any-pointer:coarse){#mobileTip,#finger{display:block;font-size:.88rem;color:#effaff;margin:1rem 0 0;line-height:1.65;letter-spacing:0}#help{display:none}#stick{bottom:max(5vh,env(safe-area-inset-bottom))}#enter.trail{bottom:max(142px,23vh)}#mapRight small{font-size:.82rem}#mapRight button{touch-action:manipulation}}
-#loading{max-width:85vw;text-align:center;line-height:1.6}#boot{padding:12px;text-align:center}#boot.off{pointer-events:none}</style></head><body><canvas id="view" tabindex="0" aria-label="沈阳二中北校 · 步行与无人机漫游"></canvas><div id="veil"></div>
+#loading{max-width:85vw;text-align:center;line-height:1.6}#boot{padding:12px;text-align:center}#boot.off{pointer-events:none}</style>
+<link rel="stylesheet" href="rime/style.css">
+</head><body>
+<main id="modes" aria-label="选择体验">
+ <button id="visit" class="mode"><img src="./assets/tour-cover.webp" alt=""><span><small>01　/　校园漫游</small><strong>沈阳二中北校</strong><em>步行与航拍</em></span></button>
+ <button id="expedition" class="mode"><img src="./assets/rime-cover.webp" alt=""><span><small>02　/　第一人称 · 丧尸生存</small><strong>霜线</strong><b>雪夜回声</b><em>开始生存　·　键鼠</em></span></button>
+ <noscript>请在浏览器中启用 JavaScript 后刷新页面。</noscript>
+</main>
+<section id="tour" hidden>
+<canvas id="view" tabindex="0" aria-label="沈阳二中北校 · 步行与无人机漫游"></canvas><div id="veil"></div>
 <div id="boot"><b>沈阳二中北校 · 校园漫游</b><span id="loading">正在加载校园…</span><span id="mobileTip">左手推摇杆行走，右手拖动画面环视</span><button id="retry" hidden>重新加载</button><noscript>请在浏览器中启用 JavaScript 后刷新页面。</noscript></div>
 <div id="head"><svg viewBox="0 0 48 48"><path d="M4 39h40M7 36V12h8v24M33 36V12h8v24M5 11h12V8H5zM31 11h12V8H31zM11 16v15m26-15v15M17 34V22h14v12M21 34v-8h6v8M3 43h42"/><path d="M15 18h18M24 6v10l5-3-5-2"/></svg><div><strong>沈阳二中北校</strong><span id="where">沈北新区 · 中加楼门前</span></div></div>
 <div id="tools">
@@ -118,5 +127,70 @@ body.clean #view{cursor:none}#enter{visibility:hidden}#enter.on{visibility:visib
 <div id="counter" hidden><article role="dialog" aria-label="小卖部柜台" aria-modal="true"><button id="counterExit" aria-label="离开柜台">×</button><h2>校园小卖部</h2><small>选一样放进书包 · 仅限游戏内体验</small><div id="goods">
 <button><kbd>1</kbd>冰镇汽水<b>¥ 3</b></button><button><kbd>2</kbd>纯牛奶<b>¥ 3</b></button><button><kbd>3</kbd>冰红茶<b>¥ 3</b></button><button><kbd>4</kbd>薯片<b>¥ 4</b></button><button><kbd>5</kbd>中性笔<b>¥ 2</b></button></div></article></div>
 <div id="bag" hidden>书包 <span id="bagText"></span></div>
+<button id="tourHome" class="home" aria-label="返回主菜单">‹　主菜单</button>
+</section>
+<section id="rime" hidden>
+ <canvas id="field" tabindex="0" aria-label="霜线 · 第一人称僵尸关卡"></canvas>
+ <div id="rf-start" role="dialog" aria-modal="true" aria-labelledby="rf-start-title">
+  <article class="rf-loader">
+   <h1 id="rf-start-title">加载中</h1>
+   <div id="rf-progress" aria-live="polite">
+    <div id="rf-progress-bar" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+   </div>
+   <div id="rf-start-actions" hidden>
+    <button id="rf-startGame" disabled>开始游戏</button>
+    <button id="rf-startSkip" disabled>跳过序章</button>
+   </div>
+  </article>
+ </div>
+ <div id="rf-intro" hidden>
+  <span id="rf-intro-tag">本作纯属虚构剧情，不模拟现实事件。</span>
+  <div id="rf-intro-copy">
+   <span id="rf-intro-index">01 / 04</span>
+   <p id="rf-intro-text"></p>
+   <div id="rf-intro-dots"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <button id="rf-skip">跳过序章</button>
+ </div>
+ <div id="hud" hidden>
+  <div id="rf-hurt"></div><div id="rf-aim"></div><div id="rf-hit"></div>
+  <div id="rf-life"><b></b><meter min="0" max="100" value="100"></meter></div><div id="rf-hand"></div><div id="rf-task"></div><div id="rf-hint"></div>
+  <div id="rf-radio" role="status" aria-live="polite" hidden></div>
+ </div>
+ <div id="rf-load" hidden>正在加载校园雪景…</div>
+ <div id="rf-wheel" role="group" aria-label="武器轮盘" hidden><div id="rf-wheel-name"></div></div>
+ <div id="rf-pause" hidden>
+  <article role="dialog" aria-modal="true" aria-labelledby="rf-title">
+   <small>霜线　/　雪夜回声</small><h1 id="rf-title">已暂停</h1><p id="rf-result"></p>
+   <button id="rf-play">继续行动</button><button id="rf-retry">重新开始</button>
+   <button class="home">返回主菜单</button>
+   <div class="rf-set"><label>镜头晃动<input type="range" id="rf-shake" min="0" max="100" value="65"><output></output></label>
+    <label>鼠标灵敏度<input type="range" id="rf-sens" min="15" max="225" value="100"><output></output></label>
+    <label>音量<input type="range" id="rf-volume" min="0" max="100" value="65"><output></output></label>
+   </div>
+   <p id="rf-keys">WASD 移动　空格跳跃　Shift 冲刺　C 滑铲或压低身体<br>1–8 切换装备　按住 Tab 打开轮盘<br>左键攻击，弓松开发射　按住右键瞄准<br>R 换弹　V 检视　Q 切回上一件　滚轮切换　Esc 暂停</p>
+  </article>
+ </div>
+</section>
 <script defer src="vendor/three.min.js"></script>
-<script defer src="campus.js"></script></body></html>
+<script defer src="campus.js"></script>
+<script defer src="vendor/rime-gpu.min.js"></script>
+<script defer src="rime/motion.js"></script>
+<script defer src="rime/audio.js"></script>
+<script defer src="rime/art.js"></script>
+<script defer src="rime/gloves.js"></script>
+<script defer src="rime/hammer.js"></script>
+<script defer src="rime/bow.js"></script>
+<script defer src="rime/firearms.js"></script>
+<script defer src="rime/tools.js"></script>
+<script defer src="rime/gear.js"></script>
+<script defer src="rime/level.js"></script>
+<script defer src="rime/surveyor.js"></script>
+<script defer src="rime/horde.js"></script>
+<script defer src="rime/debris.js"></script>
+<script defer src="rime/building.js"></script>
+<script defer src="rime/ordnance.js"></script>
+<script defer src="rime/feedback.js"></script>
+<script defer src="rime/intro.js"></script>
+<script defer src="rime/main.js"></script>
+</body></html>

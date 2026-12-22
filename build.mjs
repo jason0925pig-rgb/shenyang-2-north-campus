@@ -13,13 +13,28 @@ async function inlineAsset(source, name, mime) {
 }
 
 let html = await inlineAsset(await read('index.html'), 'gate.svg', 'image/svg+xml');
+for (const cover of ['tour-cover.webp', 'rime-cover.webp']) {
+  html = await inlineAsset(html, cover, 'image/webp');
+}
+const cssTag = '<link rel="stylesheet" href="rime/style.css">';
+assert.ok(html.includes(cssTag), 'Missing style tag');
+const css = await read('rime/style.css');
+assert.ok(!/<\/style/i.test(css));
+html = html.replace(cssTag, () => '<style>\n' + css + '\n</style>');
 let campus = await read('campus.js');
 for (const name of ['sky.webp', 'leaf.webp']) {
   campus = await inlineAsset(campus, name, 'image/webp');
 }
-for (const [name, source] of [['vendor/three.min.js', await read('vendor/three.min.js')], ['campus.js', campus]]) {
-  const tag = '<script defer src="' + name + '"></script>';
-  assert.ok(html.includes(tag), 'Missing script tag for ' + name);
+// Keep the source page as the single script-order manifest. Classic scripts
+// work for file:// without a module loader, a server or build dependencies.
+const scripts = [...html.matchAll(/<script defer src="([\w./-]+\.js)"><\/script>/g)];
+assert.equal(new Set(scripts.map(([,name])=>name)).size,scripts.length,'Duplicate script');
+for (const required of ['vendor/three.min.js', 'vendor/rime-gpu.min.js', 'campus.js', 'rime/main.js']) {
+  assert.ok(scripts.some(([, name]) => name === required), 'Missing ' + required);
+}
+for (const [tag, name] of scripts) {
+  assert.ok(!name.includes('..') && !name.startsWith('/'));
+  const source = name === 'campus.js' ? campus : await read(name);
   assert.ok(!/<\/script/i.test(source), 'Embedded script would end early in ' + name);
   new Script(source, {filename: name});
   html = html.replace(tag, () => '<script>\n' + source + '\n</script>');
